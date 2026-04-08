@@ -2,6 +2,7 @@ import os
 import json
 import re
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 from openai import OpenAI
 
@@ -93,9 +94,22 @@ def root():
     return {"message": "Zap backend is running"}
 
 
+@app.head("/")
+def root_head():
+    return Response(status_code=200)
+
+
 @app.get("/health")
 def health():
-    return {"ok": True, "openrouter_key_present": bool(OPENROUTER_API_KEY)}
+    return {
+        "ok": True,
+        "openrouter_key_present": bool(OPENROUTER_API_KEY)
+    }
+
+
+@app.head("/health")
+def health_head():
+    return Response(status_code=200)
 
 
 @app.post("/extract")
