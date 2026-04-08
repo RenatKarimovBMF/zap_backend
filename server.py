@@ -9,13 +9,12 @@ app = FastAPI()
 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 
-if not OPENROUTER_API_KEY:
-    raise RuntimeError("Missing OPENROUTER_API_KEY environment variable")
-
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=OPENROUTER_API_KEY
-)
+client = None
+if OPENROUTER_API_KEY:
+    client = OpenAI(
+        base_url="https://openrouter.ai/api/v1",
+        api_key=OPENROUTER_API_KEY
+    )
 
 
 class ExtractRequest(BaseModel):
@@ -96,11 +95,14 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"ok": True}
+    return {"ok": True, "openrouter_key_present": bool(OPENROUTER_API_KEY)}
 
 
 @app.post("/extract")
 def extract(req: ExtractRequest):
+    if client is None:
+        raise HTTPException(status_code=500, detail="Missing OPENROUTER_API_KEY on server")
+
     prompt = f"""
 You are an AI onboarding assistant for Zap.
 
